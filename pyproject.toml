@@ -1,0 +1,10 @@
+[project]
+name = "tracepilot-demo-project-1"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "axiom-py>=0.15.0",
+    "python-dotenv>=1.2.5",
+]
