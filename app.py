@@ -202,16 +202,41 @@ def _scenario_notification_failure() -> dict[str, Any]:
     )
 
 
+def _scenario_bug_currency_conversion() -> dict[str, Any]:
+    """Intentional bug: multiplies subtotal by None when exchange rate is missing."""
+    try:
+        subtotal = 149.50
+        exchange_rates: dict[str, float] = {"USD": 1.0, "EUR": 0.92}
+        rate = exchange_rates.get("INR")  # BUG: returns None, not guarded
+        _ = subtotal * rate  # type: ignore[operator]
+    except TypeError as exc:
+        return _base_event(
+            "billing-service",
+            "ERROR",
+            f"Currency conversion failed for INR: {exc}",
+            endpoint="/api/v1/billing/convert",
+            method="POST",
+            status_code=500,
+            latency_ms=random.randint(15, 60),
+            error_type=type(exc).__name__,
+            error_message=str(exc),
+            currency="INR",
+            stack_trace=traceback.format_exc(),
+        )
+    raise AssertionError("Unreachable")
+
+
 SCENARIOS = [
-    (_scenario_normal_login, 25),
-    (_scenario_normal_order, 25),
-    (_scenario_cache_miss_warning, 12),
-    (_scenario_slow_query_warning, 10),
-    (_scenario_bug_zero_division, 7),
-    (_scenario_bug_key_error, 7),
-    (_scenario_payment_timeout, 5),
-    (_scenario_auth_failure, 5),
-    (_scenario_notification_failure, 4),
+    (_scenario_normal_login, 22),
+    (_scenario_normal_order, 22),
+    (_scenario_cache_miss_warning, 10),
+    (_scenario_slow_query_warning, 8),
+    (_scenario_bug_currency_conversion, 18),
+    (_scenario_bug_zero_division, 5),
+    (_scenario_bug_key_error, 5),
+    (_scenario_payment_timeout, 4),
+    (_scenario_auth_failure, 3),
+    (_scenario_notification_failure, 3),
 ]
 
 
